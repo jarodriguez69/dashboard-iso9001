@@ -70,6 +70,22 @@
                   </a>
                 </li>
                 <li class="nav-item">
+                  <a class="nav-link" href="{{ route('riesgos.index') }}" >
+                    <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-shield-exclamation"></i></span>
+                    <span class="nav-link-title">Gestión de Riesgos</span>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="{{ route('tratamientos.index') }}" >
+                    <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-route"></i></span>
+                    <span class="nav-link-title">Plan de Tratamiento</span>
+                    @php $alertasTratamiento = \App\Models\TratamientoRiesgo::vencidos()->count() + \App\Models\TratamientoRiesgo::eficaciaPendienteVencida()->count(); @endphp
+                    @if($alertasTratamiento)
+                      <span class="badge bg-red text-red-fg ms-auto" title="Vencimientos pendientes">{{ $alertasTratamiento }}</span>
+                    @endif
+                  </a>
+                </li>
+                <li class="nav-item">
                   <a class="nav-link" href="{{ route('redactor') }}" >
                     <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-refresh-alert"></i></span>
                     <span class="nav-link-title">Asistente IA para Redacción de Hallazgos</span>

@@ -22,6 +22,9 @@
                             <th>Cláusula</th>
                             <th>Descripción</th>
                             <th>Estado</th>
+                            @if(Auth::user()->rol === 'Admin')
+                                <th>Impacto en riesgos</th>
+                            @endif
                             <th>Acciones</th>
                         </tr>
                     </thead>
@@ -36,19 +39,29 @@
                                 @else <span class="badge bg-success text-white">FO</span> @endif
                             </td>
                             <td>{{ $hallazgo->clausula ?? 'N/A' }}</td>
-                            <td>{{ Str::limit($hallazgo->descripcion, 50) }}</td>
+                            <td>{{ Str::limit($hallazgo->desvio_detectado, 50) }}</td>
                             <td>
                                 @if($hallazgo->estado == 'Abierto') <span class="status status-red">Abierto</span>
                                 @elseif($hallazgo->estado == 'En Proceso') <span class="status status-yellow">En Proceso</span>
                                 @else <span class="status status-green">Cerrado</span> @endif
                             </td>
+                            @if(Auth::user()->rol === 'Admin')
+                            <td>
+                                @if($a = $hallazgo->analisisImpacto)
+                                    <span class="small">{{ $a->resultado }}</span>
+                                    @if($a->estado_gestion === 'Pendiente')<span class="badge bg-yellow text-yellow-fg ms-1">Pendiente</span>@endif
+                                @else
+                                    <span class="badge bg-secondary-lt">Sin analizar</span>
+                                @endif
+                            </td>
+                            @endif
                             <td>
                                 <a href="{{ route('reportes.edit', $hallazgo->id) }}" class="btn btn-sm btn-outline-primary">Tratamiento</a>
                             </td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="text-center py-4 text-muted">
+                            <td colspan="{{ Auth::user()->rol === 'Admin' ? 7 : 6 }}" class="text-center py-4 text-muted">
                                 Excelente. No hay hallazgos internos registrados aún.
                             </td>
                         </tr>

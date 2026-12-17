@@ -14,6 +14,11 @@ class Hallazgo extends Model
         return $this->belongsTo(Auditoria::class);
     }
 
+    public function analisisImpacto()
+    {
+        return $this->hasOne(AnalisisImpactoRiesgo::class);
+    }
+
     // Relación directa: El hallazgo diario pertenece a una unidad
     public function unidad()
     {

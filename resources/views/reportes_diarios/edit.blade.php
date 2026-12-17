@@ -92,6 +92,8 @@
                             </select>
                         </div>
                     </div>
+
+                    @include('reportes_diarios._analisis_riesgo', ['analisis' => $reporte->analisisImpacto])
                 </div>
                 <div class="card-footer text-end">
                     <a href="{{ route('reportes.index') }}" class="btn btn-link link-secondary me-2">Cancelar</a>

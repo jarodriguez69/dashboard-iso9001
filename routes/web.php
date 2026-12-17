@@ -10,6 +10,10 @@ use App\Http\Controllers\HallazgoController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\EncuestaController;
+use App\Http\Controllers\RiesgoController;
+use App\Http\Controllers\TratamientoRiesgoController;
+use App\Http\Controllers\AvanceTratamientoController;
+use App\Http\Controllers\ReevaluacionRiesgoController;
 
 Route::get('/', function () {
     return redirect('/login'); // Redirigimos al login por defecto
@@ -119,6 +123,30 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('auditorias', AuditoriaController::class);
     Route::resource('hallazgos', HallazgoController::class);
     Route::resource('encuestas', EncuestaController::class)->middleware('rol:Admin');
+    // GESTIÓN DE RIESGOS (solo Admin)
+    Route::middleware('rol:Admin')->group(function () {
+        // Sin eliminación física: los riesgos se dan de baja y se conservan con su historial
+        Route::resource('riesgos', RiesgoController::class)->except(['destroy']);
+        Route::post('riesgos/{riesgo}/baja', [RiesgoController::class, 'darDeBaja'])->name('riesgos.baja');
+        Route::post('riesgos/{riesgo}/reactivar', [RiesgoController::class, 'reactivar'])->name('riesgos.reactivar');
+        Route::post('analisis-impacto/{analisis}/atender', [RiesgoController::class, 'atenderAnalisis'])->name('analisis.atender');
+
+        // Plan de tratamiento
+        Route::get('tratamientos', [TratamientoRiesgoController::class, 'index'])->name('tratamientos.index');
+        Route::resource('riesgos.tratamientos', TratamientoRiesgoController::class)
+            ->shallow()->except(['index'])->parameters(['tratamientos' => 'tratamiento']);
+        Route::post('tratamientos/{tratamiento}/eficacia', [TratamientoRiesgoController::class, 'evaluarEficacia'])->name('tratamientos.eficacia');
+
+        // Avances y evidencias
+        Route::post('tratamientos/{tratamiento}/avances', [AvanceTratamientoController::class, 'store'])->name('avances.store');
+        Route::delete('avances/{avance}', [AvanceTratamientoController::class, 'destroy'])->name('avances.destroy');
+        Route::get('avances/{avance}/evidencia', [AvanceTratamientoController::class, 'evidencia'])->name('avances.evidencia');
+
+        // Reevaluación del riesgo
+        Route::get('riesgos/{riesgo}/reevaluar', [ReevaluacionRiesgoController::class, 'create'])->name('reevaluaciones.create');
+        Route::post('riesgos/{riesgo}/reevaluar', [ReevaluacionRiesgoController::class, 'store'])->name('reevaluaciones.store');
+        Route::get('reevaluaciones/{reevaluacion}/evidencia', [ReevaluacionRiesgoController::class, 'evidencia'])->name('reevaluaciones.evidencia');
+    });
     
     // Ruta para enviar la encuesta de satisfacción
     Route::post('auditorias/{auditoria}/enviar-encuesta', [AuditoriaController::class, 'enviarEncuesta'])->name('auditorias.enviar_encuesta');
